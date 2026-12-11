@@ -37,4 +37,5 @@ GitHub Actions ejecuta esas comprobaciones con Node.js `20.19.3`. Los casos de u
 - El [ADR de dominio y simulación](docs/adr/0001-support-request-rules.md) documenta las decisiones de esta fase.
 - La demostración almacena datos por navegador. Una pérdida de conexión después de una escritura puede dejar un resultado incierto. Las escrituras se reintentan solo por acción explícita.
 - La [guía de PostgreSQL](database/README.md) describe el modelo, la auditoría y cómo ejecutar el [esquema](database/schema.sql), la [semilla ficticia](database/seed.sql) y las [cinco consultas](database/queries.sql) en una base aislada.
-- El diseño de despliegue en AWS se reserva para una fase posterior.
+- La [arquitectura AWS propuesta](docs/architecture.md) y el [diagrama](docs/architecture-diagram.svg) describen el despliegue de producción.
+- Los ADR de AWS documentan [serverless](docs/adr/0002-aws-serverless-architecture.md), [identidad y permisos](docs/adr/0003-cognito-authentication-authorization.md), [persistencia y conexiones](docs/adr/0004-postgresql-connection-management.md) y [separación de modos](docs/adr/0005-demo-production-separation.md).

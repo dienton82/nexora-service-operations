@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="990" viewBox="0 0 1600 990" role="img" aria-labelledby="title description">
+  <title id="title">NEXORA — Arquitectura AWS de producción propuesta</title>
+  <desc id="description">El operador descarga la aplicación mediante CloudFront y S3 privado. Cognito autentica al usuario con Authorization Code y PKCE. El navegador envía el JWT a API Gateway, que invoca Lambda. La función accede a PostgreSQL y a Secrets Manager por la VPC privada. RDS Proxy es opcional. CloudWatch recibe la telemetría. GitHub Actions se federaría con IAM y STS para publicar el frontend y promover el backend.</desc>
+  <defs>
+    <marker id="data-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#292725"/>
+    </marker>
+    <marker id="auth-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#A17C38"/>
+    </marker>
+    <marker id="deploy-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#A17C38"/>
+    </marker>
+    <marker id="telemetry-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#64605A"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #292725; }
+      .header-brand { font-family: Manrope, "Segoe UI", sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 3px; fill: #C9A66B; }
+      .header-title { font-family: Manrope, "Segoe UI", sans-serif; font-weight: 800; font-size: 33px; fill: #F7F5F0; }
+      .header-caption, .legend { font-size: 15px; fill: #E8D5AE; }
+      .region-label { font-size: 15px; font-weight: 750; letter-spacing: 1.45px; }
+      .subnet-label { font-size: 15px; font-weight: 700; }
+      .card-title { font-family: Manrope, "Segoe UI", sans-serif; font-size: 22px; font-weight: 750; fill: #171717; }
+      .card-copy { font-size: 16px; fill: #292725; }
+      .wire-label { font-size: 14px; font-weight: 700; paint-order: stroke; stroke: #F7F5F0; stroke-width: 4px; stroke-linejoin: round; }
+      .region { fill: #E8D5AE; fill-opacity: .15; stroke: #C9A66B; stroke-width: 1.4; }
+      .vpc { fill: #E8D5AE; fill-opacity: .22; stroke: #A17C38; stroke-width: 1.7; stroke-dasharray: 8 5; }
+      .subnet { fill: #F7F5F0; fill-opacity: .77; stroke: #C9A66B; stroke-width: 1.15; }
+      .service { fill: #F7F5F0; stroke: #C9A66B; stroke-width: 1.4; }
+      .focus { fill: #E8D5AE; fill-opacity: .48; stroke: #A17C38; }
+      .optional-service { stroke-dasharray: 5 4; }
+      .wire { fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+      .data { stroke: #292725; marker-end: url(#data-arrow); }
+      .auth { stroke: #A17C38; stroke-dasharray: 9 5; marker-end: url(#auth-arrow); }
+      .deploy { stroke: #A17C38; stroke-dasharray: 2 6; marker-end: url(#deploy-arrow); }
+      .telemetry { stroke: #64605A; stroke-dasharray: 9 4 2 4; }
+      .telemetry-end { marker-end: url(#telemetry-arrow); }
+      .optional-wire { stroke-dasharray: 4 4; }
+    </style>
+  </defs>
+
+  <!-- Encabezado y leyenda -->
+  <rect width="1600" height="990" fill="#F7F5F0"/>
+  <rect x="44" y="31" width="1512" height="107" rx="17" fill="#171717"/>
+  <path d="M69 51h25M69 60h18M69 69h11" fill="none" stroke="#C9A66B" stroke-width="3" stroke-linecap="round"/>
+  <text class="header-brand" x="106" y="67">NEXORA</text>
+  <text class="header-title" x="68" y="112">Arquitectura AWS</text>
+  <text class="header-caption" x="387" y="110">Propuesta de producción</text>
+  <g aria-label="Leyenda" fill="none" stroke="#E8D5AE" stroke-width="2.2" stroke-linecap="round">
+    <path d="M925 71h36"/>
+    <path d="M925 103h36" stroke-dasharray="9 5"/>
+    <path d="M1191 71h36" stroke-dasharray="2 6"/>
+    <path d="M1191 103h36" stroke-dasharray="9 4 2 4"/>
+  </g>
+  <text class="legend" x="973" y="76">Datos y acceso a servicios</text>
+  <text class="legend" x="973" y="108">Autenticación</text>
+  <text class="legend" x="1239" y="76">Despliegue</text>
+  <text class="legend" x="1239" y="108">Observabilidad</text>
+
+  <!-- Límites de red -->
+  <rect class="region" x="328" y="164" width="1228" height="630" rx="17"/>
+  <text class="region-label" x="353" y="191">AWS · GLOBAL Y REGIONAL</text>
+  <rect class="vpc" x="650" y="389" width="874" height="385" rx="15"/>
+  <text class="region-label" x="672" y="419">VPC</text>
+  <rect class="subnet" x="670" y="440" width="398" height="313" rx="12"/>
+  <rect class="subnet" x="1087" y="440" width="414" height="313" rx="12"/>
+  <text class="subnet-label" x="691" y="462">Subredes privadas de aplicación · AZ A y B</text>
+  <text class="subnet-label" x="1109" y="462">Subredes aisladas de datos · AZ A y B</text>
+
+  <!-- Peticiones, identidad, red privada y telemetría -->
+  <path class="wire data" d="M164 363V205H851V226"/>
+  <text class="wire-label" x="652" y="195">HTTPS · SPA</text>
+  <path class="wire auth" d="M278 407H315V279H360"/>
+  <text class="wire-label" x="323" y="269">PKCE</text>
+  <path class="wire data" d="M278 477H360"/>
+  <text class="wire-label" x="300" y="467">JWT</text>
+  <path class="wire auth" d="M480 432V332"/>
+  <text class="wire-label" x="492" y="383">JWKS del emisor</text>
+  <path class="wire data" d="M974 278H1040"/>
+  <text class="wire-label" x="990" y="268">OAC</text>
+  <path class="wire data" d="M594 522H701"/>
+  <text class="wire-label" x="609" y="508">Invocación</text>
+  <path class="wire data" d="M939 505H1242"/>
+  <text class="wire-label" x="1059" y="493">TLS · 5432</text>
+  <path class="wire data optional-wire" d="M939 560H978V686H1112"/>
+  <text class="wire-label" x="990" y="674">Ruta opcional</text>
+  <path class="wire data optional-wire" d="M1293 686H1408V591"/>
+  <path class="wire data" d="M763 591V646"/>
+  <path class="wire data" d="M700 685H594"/>
+  <text class="wire-label" x="609" y="673">HTTPS · 443</text>
+
+  <path class="wire telemetry" d="M594 445H626V365H1485V467H1435V477"/>
+  <path class="wire telemetry" d="M1046 365V468H919V477"/>
+  <path class="wire telemetry telemetry-end" d="M1450 365V332"/>
+  <text class="wire-label" x="1106" y="355">Registros y métricas</text>
+
+  <!-- Componentes -->
+  <g data-card="browser">
+    <rect class="service focus" x="44" y="363" width="234" height="141" rx="12"/>
+    <text class="region-label" x="64" y="389">USUARIO</text>
+    <text class="card-title" x="64" y="421">Navegador</text>
+    <text class="card-copy" x="64" y="450">SPA React</text>
+    <text class="card-copy" x="64" y="474">Sesión y token de acceso</text>
+  </g>
+  <g data-card="cognito">
+    <rect class="service" x="360" y="226" width="234" height="106" rx="12"/>
+    <text class="card-title" x="379" y="258">Amazon Cognito</text>
+    <text class="card-copy" x="379" y="286">Inicio de sesión OIDC</text>
+    <text class="card-copy" x="379" y="308">Código y tokens</text>
+  </g>
+  <g data-card="cloudfront">
+    <rect class="service" x="730" y="226" width="244" height="106" rx="12"/>
+    <text class="card-title" x="749" y="258">CloudFront</text>
+    <text class="card-copy" x="749" y="286">Distribución global de la SPA</text>
+    <text class="card-copy" x="749" y="308">HTTPS · origen firmado</text>
+  </g>
+  <g data-card="s3">
+    <rect class="service" x="1040" y="226" width="242" height="106" rx="12"/>
+    <text class="card-title" x="1059" y="258">Amazon S3 privado</text>
+    <text class="card-copy" x="1059" y="286">Artefacto estático</text>
+    <text class="card-copy" x="1059" y="308">Acceso de lectura por OAC</text>
+  </g>
+  <g data-card="cloudwatch">
+    <rect class="service" x="1312" y="226" width="212" height="106" rx="12"/>
+    <text class="card-title" x="1331" y="258">CloudWatch</text>
+    <text class="card-copy" x="1331" y="286">Logs y alarmas</text>
+    <text class="card-copy" x="1331" y="308">API · Lambda · RDS</text>
+  </g>
+  <g data-card="api">
+    <rect class="service" x="360" y="432" width="234" height="130" rx="12"/>
+    <text class="card-title" x="379" y="469">API Gateway</text>
+    <text class="card-copy" x="379" y="499">HTTP API · CORS</text>
+    <text class="card-copy" x="379" y="523">Autorizador JWT y scopes</text>
+  </g>
+  <g data-card="lambda">
+    <rect class="service focus" x="701" y="477" width="238" height="114" rx="12"/>
+    <text class="card-title" x="721" y="509">AWS Lambda</text>
+    <text class="card-copy" x="721" y="537">Roles, validación y REST</text>
+    <text class="card-copy" x="721" y="560">ENI privada · pool acotado</text>
+  </g>
+  <g data-card="rds">
+    <rect class="service focus" x="1242" y="477" width="230" height="114" rx="12"/>
+    <text class="card-title" x="1261" y="509">RDS PostgreSQL</text>
+    <text class="card-copy" x="1261" y="537">Multi-AZ · con standby</text>
+    <text class="card-copy" x="1261" y="560">Solicitudes y auditoría</text>
+  </g>
+  <g data-card="secrets">
+    <rect class="service" x="360" y="625" width="234" height="111" rx="12"/>
+    <text class="card-title" x="379" y="659">Secrets Manager</text>
+    <text class="card-copy" x="379" y="687">Credencial SQL</text>
+    <text class="card-copy" x="379" y="711">Acceso restringido por IAM</text>
+  </g>
+  <g data-card="endpoint">
+    <rect class="service" x="700" y="646" width="181" height="81" rx="12"/>
+    <text class="card-title" x="718" y="678">Endpoint VPC</text>
+    <text class="card-copy" x="718" y="706">PrivateLink</text>
+  </g>
+  <g data-card="proxy">
+    <rect class="service optional-service" x="1112" y="646" width="181" height="81" rx="12"/>
+    <text class="card-title" x="1130" y="678">RDS Proxy</text>
+    <text class="card-copy" x="1130" y="706">Según concurrencia</text>
+  </g>
+
+  <!-- Identidad de despliegue y destinos -->
+  <rect class="region" x="44" y="815" width="1512" height="146" rx="17"/>
+  <text class="region-label" x="64" y="841">CI/CD PROPUESTO</text>
+  <path class="wire deploy" d="M314 893H365"/>
+  <path class="wire deploy" d="M611 893H674"/>
+  <path class="wire deploy" d="M640 893V840H1050V893H1085"/>
+  <circle cx="640" cy="893" r="3.2" fill="#A17C38"/>
+  <g data-card="github">
+    <rect class="service" x="64" y="854" width="250" height="88" rx="12"/>
+    <text class="card-title" x="83" y="887">GitHub Actions</text>
+    <text class="card-copy" x="83" y="916">Verificación y artefactos</text>
+  </g>
+  <g data-card="sts">
+    <rect class="service" x="365" y="854" width="246" height="88" rx="12"/>
+    <text class="card-title" x="384" y="887">IAM y AWS STS</text>
+    <text class="card-copy" x="384" y="916">OIDC · credencial temporal</text>
+  </g>
+  <g data-card="publish-frontend">
+    <rect class="service" x="674" y="854" width="345" height="88" rx="12"/>
+    <text class="card-title" x="693" y="887">Publicar en S3 y CloudFront</text>
+    <text class="card-copy" x="693" y="916">Assets con hash e index.html</text>
+  </g>
+  <g data-card="publish-backend">
+    <rect class="service" x="1085" y="854" width="451" height="88" rx="12"/>
+    <text class="card-title" x="1104" y="887">Promover versión de Lambda</text>
+    <text class="card-copy" x="1104" y="916">Alias y migraciones mediante tarea privada</text>
+  </g>
+</svg>
