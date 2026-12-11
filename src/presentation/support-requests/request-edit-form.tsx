@@ -1,5 +1,5 @@
 import { Save } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { prepareUpdate } from '../../domain/support-requests/support-request'
 import type { SupportRequest, UpdateRequest } from '../../domain/support-requests/support-request'
@@ -23,10 +23,15 @@ export function RequestEditForm({ request }: { request: SupportRequest }) {
   const [draft, setDraft] = useState<UpdateRequest | null>(null)
   const [saved, setSaved] = useState(false)
   const [customAssignee, setCustomAssignee] = useState(false)
+  const savedMessage = useRef<HTMLDivElement>(null)
   const submitOnce = useSubmissionLock()
   const { control, handleSubmit, reset, setError, formState: { errors, isDirty } } = useForm<EditInput>({
     defaultValues: toForm(request),
   })
+
+  useEffect(() => {
+    if (saved && !draft) savedMessage.current?.focus()
+  }, [saved, draft])
 
   function review(input: EditInput) {
     setSaved(false)
@@ -79,7 +84,11 @@ export function RequestEditForm({ request }: { request: SupportRequest }) {
           )} />
         </div>
         {errors.root?.message && <Feedback type="error">{errors.root.message}</Feedback>}
-        {saved && <Feedback type="success">Los cambios se guardaron.</Feedback>}
+        {saved && (
+          <div ref={savedMessage} tabIndex={-1} id="edit-result">
+            <Feedback type="success">Los cambios se guardaron.</Feedback>
+          </div>
+        )}
         <div className="form-actions">
           <button type="button" className="button button--secondary" disabled={!isDirty}
             onClick={() => { reset(toForm(request)); setCustomAssignee(false); setSaved(false) }}>Descartar</button>

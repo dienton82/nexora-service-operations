@@ -2,8 +2,16 @@ import eslint from '@eslint/js'
 import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
+const forbiddenImports = {
+  domain: ['application', 'infrastructure', 'presentation'],
+  application: ['infrastructure', 'presentation'],
+  infrastructure: ['presentation'],
+  presentation: ['infrastructure'],
+  shared: ['domain', 'application', 'infrastructure', 'presentation'],
+}
+
 export default tseslint.config(
-  { ignores: ['dist/**', 'public/mockServiceWorker.js', 'coverage/**'] },
+  { ignores: ['dist/**', 'coverage/**'] },
   eslint.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -14,10 +22,10 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error',
     },
   },
-  {
-    files: ['src/presentation/**/*.{ts,tsx}', 'src/domain/**/*.ts', 'src/application/**/*.ts'],
+  ...Object.entries(forbiddenImports).map(([layer, forbidden]) => ({
+    files: ['src/' + layer + '/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['**/infrastructure/**'] }],
+      'no-restricted-imports': ['error', { patterns: forbidden.map((name) => '**/' + name + '/**') }],
     },
-  },
+  })),
 )

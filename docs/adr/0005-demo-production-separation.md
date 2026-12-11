@@ -1,10 +1,10 @@
 # ADR 0005. Separación entre demostración y producción
 
-**Estado:** propuesta de despliegue sobre los modos actuales.
+**Estado:** separación de compilaciones implementada y orígenes de despliegue propuestos.
 
 ## Contexto
 
-La demostración usa MSW, persistencia en el navegador y un worker público. El repositorio REST ya permite configurar un destino externo. Un origen compartido o un artefacto de demo en producción podría dejar activo un worker con alcance sobre las peticiones reales.
+La demostración usa MSW, persistencia en el navegador y un worker de su propio origen. El repositorio REST ya permite configurar un destino externo. Un origen compartido o un artefacto de demo en producción podría dejar activo un worker con alcance sobre las peticiones reales.
 
 ## Decisión
 

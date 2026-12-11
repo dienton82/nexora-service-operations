@@ -14,8 +14,13 @@ export function Dialog({ title, children, busy, onClose }: {
   const titleId = useId()
 
   useEffect(() => {
-    dialog?.showModal()
-    return () => dialog?.close()
+    if (!dialog) return
+    const opener = document.activeElement
+    dialog.showModal()
+    return () => {
+      dialog.close()
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
   }, [dialog])
 
   return (

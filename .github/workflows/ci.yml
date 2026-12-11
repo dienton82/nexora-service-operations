@@ -19,5 +19,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: npm run test:coverage
+      - run: npm run build -- --outDir dist/production
+      - run: npm run build:demo -- --outDir dist/demo
+      - run: test ! -e dist/production/mockServiceWorker.js && test -s dist/demo/mockServiceWorker.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/

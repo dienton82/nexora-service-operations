@@ -1,9 +1,11 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { AppShell } from './layout/app-shell'
-import { RequestCreatePage } from './routes/request-create-page'
-import { RequestDetailPage } from './routes/request-detail-page'
 import { RequestListPage } from './routes/request-list-page'
 import { TooltipProvider } from './shared/tooltip'
+
+const RequestCreatePage = lazy(async () => ({ default: (await import('./routes/request-create-page')).RequestCreatePage }))
+const RequestDetailPage = lazy(async () => ({ default: (await import('./routes/request-detail-page')).RequestDetailPage }))
 
 export function App() {
   return (

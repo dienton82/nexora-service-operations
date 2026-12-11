@@ -3,7 +3,7 @@ import type { RequestListQuery } from '../../domain/support-requests/request-lis
 import type { UpdateRequest } from '../../domain/support-requests/support-request'
 import { useRequestServices } from './request-context'
 
-export const listQueryKey = ['support-requests', 'list'] as const
+const listQueryKey = ['support-requests', 'list'] as const
 const detailQueryKey = (id: string) => ['support-requests', 'detail', id] as const
 
 export function useRequestList(query: RequestListQuery) {

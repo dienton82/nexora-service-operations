@@ -33,6 +33,26 @@ describe('casos de uso de solicitudes', () => {
     expect(repository.create).not.toHaveBeenCalled()
   })
 
+  it('envía la creación normalizada al puerto y devuelve la solicitud registrada', async () => {
+    const { repository, useCases } = fixture()
+    const input = {
+      title: 'Terminal desconectada', description: 'La terminal perdió conectividad.', customer: 'Nodo Ficticio', priority: 'high',
+    } as const
+    const stored = {
+      ...input, id: 'NX-1000', status: 'open', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+    } as const
+    repository.create.mockResolvedValueOnce(stored)
+    await expect(useCases.create({ ...input, customer: '  Nodo Ficticio  ' })).resolves.toBe(stored)
+    expect(repository.create).toHaveBeenCalledExactlyOnceWith(input)
+  })
+
+  it('detiene una actualización inválida antes de consultar el puerto', async () => {
+    const { repository, useCases } = fixture()
+    await expect(useCases.update('NX-1000', { status: 'open', priority: 'low', assignedTo: 'X' }))
+      .rejects.toBeInstanceOf(RequestValidationError)
+    expect(repository.update).not.toHaveBeenCalled()
+  })
+
   it('normaliza una actualización, propaga el fallo y no reintenta', async () => {
     const { repository, useCases } = fixture()
     const failure = new RequestError('server')

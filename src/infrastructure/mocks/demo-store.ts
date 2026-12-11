@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod/mini'
 import type { DemoControls, DemoOperation, DemoStatus } from '../../application/support-requests/ports/demo-controls'
 import type { SupportRequest } from '../../domain/support-requests/support-request'
 import { readStoredValue, writeStoredValue } from '../../shared/storage'
@@ -7,13 +7,14 @@ import { createDemoSeed } from './demo-seed'
 
 const storageKey = 'nexora.demo.requests.v1'
 const initialLatency = 350
+const storedRequestsSchema = z.array(requestSchema)
 
 export function createDemoStore(persist = true) {
   let storageAvailable = persist
 
   function read() {
     if (!storageAvailable) return undefined
-    const parsed = z.array(requestSchema).safeParse(readStoredValue(storageKey))
+    const parsed = storedRequestsSchema.safeParse(readStoredValue(storageKey))
     return parsed.success ? parsed.data.map(toSupportRequest) : undefined
   }
 

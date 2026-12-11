@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod/mini'
 import { requestSorts } from '../../domain/support-requests/request-list'
 import { priorities, statuses } from '../../domain/support-requests/support-request'
 import type { SupportRequest } from '../../domain/support-requests/support-request'
@@ -6,25 +6,27 @@ import type { SupportRequest } from '../../domain/support-requests/support-reque
 const prioritySchema = z.enum(priorities)
 const statusSchema = z.enum(statuses)
 const instantSchema = z.iso.datetime({ offset: true })
+const nonemptyText = z.string().check(z.minLength(1))
+const positiveInteger = z.int().check(z.positive())
 
 export const requestSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  description: z.string().min(1),
-  customer: z.string().min(1),
+  id: nonemptyText,
+  title: nonemptyText,
+  description: nonemptyText,
+  customer: nonemptyText,
   priority: prioritySchema,
   status: statusSchema,
-  assignedTo: z.string().min(1).optional(),
+  assignedTo: z.optional(nonemptyText),
   createdAt: instantSchema,
   updatedAt: instantSchema,
 })
 
-const countSchema = z.number().int().nonnegative()
+const countSchema = z.int().check(z.nonnegative())
 export const requestListSchema = z.object({
   items: z.array(requestSchema),
   total: countSchema,
-  page: z.number().int().positive(),
-  pageSize: z.number().int().positive(),
+  page: positiveInteger,
+  pageSize: positiveInteger,
   metrics: z.object({
     total: countSchema,
     open: countSchema,
@@ -33,26 +35,26 @@ export const requestListSchema = z.object({
   }),
 })
 
-export const createBodySchema = requestSchema.pick({
+export const createBodySchema = z.pick(requestSchema, {
   title: true,
   description: true,
   customer: true,
   priority: true,
 })
 
-export const updateBodySchema = z.strictObject({
+export const updateBodySchema = z.partial(z.strictObject({
   status: statusSchema,
   priority: prioritySchema,
-  assignedTo: z.string().nullable(),
-}).partial().refine((input) => Object.keys(input).length > 0)
+  assignedTo: z.nullable(z.string()),
+})).check(z.refine((input) => Object.keys(input).length > 0))
 
 export const listQuerySchema = z.object({
-  search: z.string().max(120).default(''),
-  status: z.union([statusSchema, z.literal('')]).default(''),
-  priority: z.union([prioritySchema, z.literal('')]).default(''),
-  sort: z.enum(requestSorts).default('newest'),
-  page: z.coerce.number().int().positive().default(1),
-  pageSize: z.coerce.number().int().min(1).max(50).default(6),
+  search: z._default(z.string().check(z.maxLength(120)), ''),
+  status: z._default(z.union([statusSchema, z.literal('')]), ''),
+  priority: z._default(z.union([prioritySchema, z.literal('')]), ''),
+  sort: z._default(z.enum(requestSorts), 'newest'),
+  page: z._default(z.pipe(z.coerce.number(), positiveInteger), 1),
+  pageSize: z._default(z.pipe(z.coerce.number(), z.int().check(z.minimum(1), z.maximum(50))), 6),
 })
 
 export function toSupportRequest({ assignedTo, ...request }: z.infer<typeof requestSchema>): SupportRequest {

@@ -18,7 +18,7 @@ NEXORA gestiona solicitudes de soporte tecnológico. La entrega implementa una S
 | `presentation/` y `shared/` | Rutas, formularios y estado remoto, con utilidades transversales. La presentación consume los casos de uso. [El punto de composición](../src/main.tsx) inyecta el repositorio y activa el mock según el modo. |
 
 - **Demostración.** El desarrollo local y `npm run build:demo` habilitan MSW de forma predeterminada. Los manejadores simulan latencia y errores y guardan las solicitudes ficticias en el navegador, con opción de restablecerlas. El tema y los filtros son preferencias locales.
-- **Producción propuesta.** Compilar con `VITE_DEMO_MODE=false` y `VITE_API_BASE_URL` apuntando al origen HTTPS de la API. El repositorio conservará el contrato de datos e incorporará el token de acceso cuando se implemente la sesión. El artefacto de publicación excluirá el worker de demo, que Vite copia actualmente desde `public/` incluso en una compilación normal. La demo y producción tendrán orígenes separados. [ADR de separación de modos](adr/0005-demo-production-separation.md)
+- **Producción propuesta.** Usar el build normal con `VITE_API_BASE_URL` apuntando al origen HTTPS de la API. Vite excluye en ese build el código de MSW y su worker, incluso si `VITE_DEMO_MODE=true`. El repositorio conservará el contrato de datos e incorporará el token de acceso cuando se implemente la sesión. La demo y producción tendrán orígenes separados. [ADR de separación de modos](adr/0005-demo-production-separation.md)
 
 ## Servicios propuestos
 
@@ -96,7 +96,7 @@ Lambda escalará bajo demanda dentro de una concurrencia reservada. Partir de un
 
 ## CI/CD propuesto
 
-El [workflow actual](../.github/workflows/ci.yml) ejecuta lint, typecheck, tests y build en Node.js `20.19.3`. La ampliación de despliegue se incorporaría después de implementar el backend y su infraestructura.
+El [workflow actual](../.github/workflows/ci.yml) ejecuta lint, typecheck, pruebas con cobertura y ambas compilaciones en Node.js `20.19.3`. Comprueba la separación del worker y publica el reporte de cobertura. La ampliación de despliegue se incorporaría después de implementar el backend y su infraestructura.
 
 1. Verificar código, contrato REST y esquema en CI. Construir artefactos identificados por revisión, con configuración pública para el ambiente y una comprobación que excluya el worker de demo del paquete desplegable.
 2. Desde un job de despliegue, federar GitHub Actions con AWS STS mediante OIDC. Dar `id-token: write` solo a ese job y restringir la confianza IAM a `aud=sts.amazonaws.com` y al `sub` exacto de repositorio y ambiente. Usar ramas protegidas y aprobación del ambiente de producción. Los roles reciben credenciales temporales y permisos específicos sobre sus artefactos y destinos. [GitHub Actions con OIDC en AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)

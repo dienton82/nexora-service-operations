@@ -13,8 +13,7 @@ if (!container) throw new Error('Missing root element')
 const root = createRoot(container)
 
 async function bootstrap() {
-  const useDemo = import.meta.env.VITE_DEMO_MODE === 'true' ||
-    (import.meta.env.VITE_DEMO_MODE !== 'false' && (import.meta.env.DEV || import.meta.env.MODE === 'demo'))
+  const useDemo = __NEXORA_DEMO_ALLOWED__ && import.meta.env.VITE_DEMO_MODE !== 'false'
   const demo = useDemo ? await (await import('./infrastructure/mocks/browser')).startDemo() : undefined
   const apiUrl = useDemo ? '' : import.meta.env.VITE_API_BASE_URL ?? ''
   const requests = createSupportRequestUseCases(createRestSupportRequestRepository(apiUrl))

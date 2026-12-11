@@ -48,11 +48,11 @@ export class RequestValidationError extends Error {
   }
 }
 
-export function isPriority(value: string): value is Priority {
+function isPriority(value: string): value is Priority {
   return priorities.some((priority) => priority === value)
 }
 
-export function isStatus(value: string): value is Status {
+function isStatus(value: string): value is Status {
   return statuses.some((status) => status === value)
 }
 

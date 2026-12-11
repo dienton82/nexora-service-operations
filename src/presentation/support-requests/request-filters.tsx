@@ -1,4 +1,5 @@
 import { RotateCcw, Search } from 'lucide-react'
+import { useRef } from 'react'
 import { Select } from '../shared/select'
 import { Tooltip } from '../shared/tooltip'
 import { FormField } from './request-form'
@@ -10,7 +11,13 @@ export function RequestFilters({ filters, onChange }: {
   filters: Filters
   onChange: (filters: Filters) => void
 }) {
+  const searchInput = useRef<HTMLInputElement>(null)
   const active = Boolean(filters.search || filters.status || filters.priority || filters.sort !== defaultFilters.sort)
+
+  function resetFilters() {
+    onChange(defaultFilters)
+    searchInput.current?.focus()
+  }
 
   return (
     <div className="filter-grid" aria-label="Filtros de solicitudes" role="group">
@@ -18,7 +25,7 @@ export function RequestFilters({ filters, onChange }: {
         <span>Buscar</span>
         <span className="search-control">
           <Search size={17} aria-hidden="true" />
-          <input type="search" value={filters.search} maxLength={120} placeholder="Título, descripción o cliente"
+          <input ref={searchInput} type="search" value={filters.search} maxLength={120} placeholder="Título, descripción o cliente"
             onChange={(event) => onChange({ ...filters, search: event.target.value })} />
         </span>
       </label>
@@ -36,7 +43,7 @@ export function RequestFilters({ filters, onChange }: {
       </FormField>
       <Tooltip label="Restablecer filtros">
         <button type="button" className="icon-button filter-reset" aria-label="Restablecer filtros"
-          disabled={!active} onClick={() => onChange(defaultFilters)}>
+          disabled={!active} onClick={resetFilters}>
           <RotateCcw size={17} aria-hidden="true" />
         </button>
       </Tooltip>

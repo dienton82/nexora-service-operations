@@ -1,8 +1,10 @@
 import { Aperture, ChevronRight, FlaskConical, Inbox, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, Sun } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { readStoredValue, writeStoredValue } from '../../shared/storage'
 import { Dialog } from '../shared/dialog'
+import { Loading } from '../shared/feedback'
+import { RouteErrorBoundary } from '../shared/route-error-boundary'
 import { Tooltip } from '../shared/tooltip'
 import { useRequestServices } from '../support-requests/request-context'
 import { DemoDialog } from './demo-dialog'
@@ -111,7 +113,11 @@ export function AppShell() {
           </Tooltip>
         </header>
         <main className="workspace-content" id="main-content" tabIndex={-1} ref={main}>
-          <Outlet />
+          <RouteErrorBoundary key={pathname}>
+            <Suspense fallback={<Loading>Cargando página…</Loading>}>
+              <Outlet />
+            </Suspense>
+          </RouteErrorBoundary>
         </main>
       </div>
       {menuOpen && (

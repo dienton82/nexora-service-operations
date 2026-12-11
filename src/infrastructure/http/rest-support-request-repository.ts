@@ -1,4 +1,4 @@
-import type { z } from 'zod'
+import type { ZodMiniType } from 'zod/mini'
 import { RequestError } from '../../application/support-requests/ports/support-request-repository'
 import type { SupportRequestRepository } from '../../application/support-requests/ports/support-request-repository'
 import { requestListSchema, requestSchema, toSupportRequest } from './support-request-contract'
@@ -6,7 +6,7 @@ import { requestListSchema, requestSchema, toSupportRequest } from './support-re
 export function createRestSupportRequestRepository(baseUrl: string): SupportRequestRepository {
   const resource = baseUrl.replace(/\/+$/, '') + '/support-requests'
 
-  async function request<T>(url: string, schema: z.ZodType<T>, init?: RequestInit) {
+  async function request<T>(url: string, schema: ZodMiniType<T>, init?: RequestInit) {
     let response: Response
     try {
       response = await fetch(url, init)
