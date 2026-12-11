@@ -35,6 +35,7 @@ Las dependencias apuntan hacia el dominio. La presentación y la infraestructura
 
 - Usa React con componentes funcionales, TypeScript estricto y Vite estable compatible con Node.js `20.19.3`. Verifica esa compatibilidad con el conjunto completo de dependencias y conserva el lockfile.
 - Usa React Router para navegación, TanStack Query para estado remoto, React Hook Form y Zod para formularios y validación, MSW para simular la API, Tailwind CSS para estilos y Lucide React para iconos. Usa Vitest y React Testing Library para pruebas.
+- Los selectores y tooltips siguen el patrón de shadcn/ui con las primitivas Select y Tooltip de Radix UI y los tokens visuales de NEXORA.
 - Prefiere estado local para interacciones de pantalla. Incorpora Redux o Zustand solo si existe una necesidad demostrable. Reutiliza las soluciones existentes antes de añadir dependencias o abstracciones.
 - Escribe código, identificadores y nombres de archivos en inglés. Usa español en la interfaz, documentación y commits. Escribe comentarios en español solo cuando expliquen contexto relevante.
 - Separa presentación y lógica. Mantén componentes enfocados, evita renders innecesarios y tipa entradas, respuestas, errores y estados. Evita `any` salvo justificación concreta.
