@@ -36,4 +36,5 @@ GitHub Actions ejecuta esas comprobaciones con Node.js `20.19.3`. Los casos de u
 - Los selectores y tooltips incorporan el patrón de shadcn/ui con Radix UI y los tokens visuales de NEXORA.
 - El [ADR de dominio y simulación](docs/adr/0001-support-request-rules.md) documenta las decisiones de esta fase.
 - La demostración almacena datos por navegador. Una pérdida de conexión después de una escritura puede dejar un resultado incierto. Las escrituras se reintentan solo por acción explícita.
-- Los scripts PostgreSQL y el diseño de despliegue en AWS se reservan para una fase posterior.
+- La [guía de PostgreSQL](database/README.md) describe el modelo, la auditoría y cómo ejecutar el [esquema](database/schema.sql), la [semilla ficticia](database/seed.sql) y las [cinco consultas](database/queries.sql) en una base aislada.
+- El diseño de despliegue en AWS se reserva para una fase posterior.
