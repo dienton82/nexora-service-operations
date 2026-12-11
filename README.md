@@ -2,6 +2,18 @@
 
 Aplicación de gestión de solicitudes de soporte tecnológico. La demostración incluye 24 solicitudes ficticias, búsqueda, filtros, métricas, edición y creación.
 
+[![Verificaciones en GitHub Actions](https://github.com/dienton82/nexora-service-operations/actions/workflows/ci.yml/badge.svg)](https://github.com/dienton82/nexora-service-operations/actions/workflows/ci.yml)
+
+[Abrir la demostración en Vercel](https://nexora-service-operations.vercel.app/solicitudes)
+
+Vercel aloja el modo demostración con MSW y datos ficticios. AWS corresponde a la arquitectura de producción propuesta.
+
+**Resultados de la auditoría**
+
+- **33 pruebas automatizadas exitosas** y **90,57 % de cobertura global de líneas**, con **100 % en dominio y aplicación**.
+- **0 vulnerabilidades** reportadas por `npm audit` y **5 consultas** verificadas en PostgreSQL 16.
+- **17 requisitos obligatorios cubiertos** según la [matriz de cumplimiento](docs/assessment-checklist.md).
+
 ## Ejecutar
 
 Requiere Node.js `20.19.3` y npm. Desde la raíz del proyecto:
